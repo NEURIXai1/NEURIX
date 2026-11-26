@@ -764,9 +764,10 @@ svg.icon {
 </div>
 
 <script>
+// ngrok 고정 도메인 엔드포인트 설정 (1.0과 1.5 모두 동일한 고정 주소 공유)
 const ENDPOINTS = {
-    '1.0': 'https://notification-subjective-eng-dice.trycloudflare.com/v1/chat/completions',
-    '1.5': 'https://confidence-seventh-designed-jerry.trycloudflare.com/v1/chat/completions'
+    '1.0': 'https://shawl-pardon-catfish.ngrok-free.dev/v1/chat/completions',
+    '1.5': 'https://shawl-pardon-catfish.ngrok-free.dev/v1/chat/completions'
 };
 
 let currentUser = JSON.parse(localStorage.getItem('neurix_current_user') || 'null');
@@ -964,7 +965,6 @@ function closeLicenseModal() {
     document.getElementById('licenseModal').classList.remove('open');
 }
 
-// 알고리즘 체크섬 검증 방식 (관리자 페이지와 완벽 연동)
 function verifyLicense() {
     const inputKey = document.getElementById('licenseInput').value.trim();
     const errEl = document.getElementById('licenseError');
@@ -1246,6 +1246,7 @@ async function sendMessage() {
         else if (config.lang === 'en') systemPromptText += ' You MUST reply in English.';
 
         const targetUrl = ENDPOINTS[config.activeTier];
+        // 1.0 선택 시 3B 모델, 1.5 선택 시 7B 모델명 자동 매핑
         const modelName = config.activeTier === '1.5' ? 'huihui_ai/qwen2.5-abliterate:7b' : 'huihui_ai/qwen2.5-abliterate:3b';
 
         const res = await fetch(targetUrl, {
