@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>AURA Admin</title>
+<style>
+:root {
+    --bg-main: #131314;
+    --bg-surface: #1e1f20;
+    --bg-hover: #333537;
+    --border: rgba(255, 255, 255, 0.08);
+    --text-primary: #e3e3e3;
+    --text-secondary: #c4c7c5;
+    --accent: #34a853;
+    --accent-text: #ffffff;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Pretendard", sans-serif; }
+body { background-color: var(--bg-main); color: var(--text-primary); display: flex; align-items: center; justify-content: center; height: 100dvh; padding: 16px; }
+
+.card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    width: 100%;
+    max-width: 420px;
+    padding: 28px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+}
+
+.title { font-size: 20px; font-weight: 600; margin-bottom: 6px; text-align: center; }
+.subtitle { font-size: 13px; color: var(--text-secondary); text-align: center; margin-bottom: 24px; }
+
+.input-group { margin-bottom: 16px; }
+.input-group label { display: block; font-size: 12.5px; color: var(--text-secondary); margin-bottom: 6px; }
+.input-group input {
+    width: 100%;
+    background-color: var(--bg-main);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    color: var(--text-primary);
+    font-size: 14px;
+    outline: none;
+}
+
+.btn {
+    width: 100%;
+    background-color: var(--text-primary);
+    color: var(--bg-main);
+    border: none;
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 14.5px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 6px;
+    transition: opacity 0.15s;
+}
+.btn:hover { opacity: 0.9; }
+.btn-green { background-color: var(--accent); color: var(--accent-text); }
+
+.error-msg { color: #ef4444; font-size: 12.5px; text-align: center; margin-top: 10px; display: none; }
+
+.admin-panel { display: none; }
+.admin-panel.show { display: block; }
+.login-panel.hide { display: none; }
+
+.license-box {
+    background-color: var(--bg-main);
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    font-family: monospace;
+    font-size: 15px;
+    text-align: center;
+    margin: 16px 0;
+    letter-spacing: 1px;
+    color: #f59e0b;
+}
+
+.list-title { font-size: 13.5px; font-weight: 600; margin: 16px 0 8px; color: var(--text-secondary); }
+.license-list {
+    max-height: 150px;
+    overflow-y: auto;
+    background: var(--bg-main);
+    border-radius: 10px;
+    padding: 8px;
+    font-size: 13px;
+    border: 1px solid var(--border);
+}
+.license-item {
+    padding: 6px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+}
+.license-item:last-child { border-bottom: none; }
+</style>
+</head>
+<body>
+
+<div class="card">
+    <!-- 관리자 로그인 패널 -->
+    <div class="login-panel" id="loginPanel">
+        <div class="title">AURA 관리자 로그인</div>
+        <div class="subtitle">라이센스 키 발급을 위해 로그인하세요</div>
+        <div class="input-group">
+            <label>관리자 아이디</label>
+            <input type="text" id="usernameInput" placeholder="아이디 입력" autocomplete="off">
+        </div>
+        <div class="input-group">
+            <label>비밀번호</label>
+            <input type="password" id="passwordInput" placeholder="비밀번호 입력">
+        </div>
+        <button class="btn" onclick="handleLogin()">로그인</button>
+        <div class="error-msg" id="loginError">아이디 또는 비밀번호가 올바르지 않습니다.</div>
+    </div>
+
+    <!-- 라이센스 생성 대시보드 -->
+    <div class="admin-panel" id="adminPanel">
+        <div class="title">라이센스 생성기</div>
+        <div class="subtitle">접속 계정: kjy (관리자)</div>
+        
+        <button class="btn btn-green" onclick="generateLicense()">+ 새 유료 라이센스 키 생성</button>
+        
+        <div class="license-box" id="newLicenseDisplay">생성된 키가 여기에 표시됩니다</div>
+        
+        <div class="list-title">발급된 커스텀 라이센스 목록</div>
+        <div class="license-list" id="licenseListContainer"></div>
+
+        <button class="btn" style="background:transparent; color:var(--text-secondary); border:1px solid var(--border); margin-top:16px;" onclick="handleLogout()">로그아웃</button>
+    </div>
+</div>
+
+<script>
+function handleLogin() {
+    const user = document.getElementById('usernameInput').value.trim();
+    const pass = document.getElementById('passwordInput').value.trim();
+
+    if (user === 'kjy' && pass === '$kyle0924') {
+        document.getElementById('loginPanel').classList.add('hide');
+        document.getElementById('adminPanel').classList.add('show');
+        renderLicenseList();
+    } else {
+        document.getElementById('loginError').style.display = 'block';
+    }
+}
+
+function handleLogout() {
+    document.getElementById('adminPanel').classList.remove('show');
+    document.getElementById('loginPanel').classList.remove('hide');
+    document.getElementById('usernameInput').value = '';
+    document.getElementById('passwordInput').value = '';
+    document.getElementById('loginError').style.display = 'none';
+}
+
+function generateLicense() {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    let part1 = '', part2 = '';
+    for(let i=0; i<4; i++) part1 += chars.charAt(Math.floor(Math.random() * chars.length));
+    for(let i=0; i<4; i++) part2 += chars.charAt(Math.floor(Math.random() * chars.length));
+    
+    const newKey = `AURA-PRO-${part1}-${part2}`;
+    
+    let list = JSON.parse(localStorage.getItem('aura_custom_licenses') || '[]');
+    list.unshift(newKey);
+    localStorage.setItem('aura_custom_licenses', JSON.stringify(list));
+
+    document.getElementById('newLicenseDisplay').innerText = newKey;
+    navigator.clipboard.writeText(newKey);
+    alert('새 라이센스가 생성되었으며 클립보드에 복사되었습니다!\n키: ' + newKey);
+    
+    renderLicenseList();
+}
+
+function renderLicenseList() {
+    const container = document.getElementById('licenseListContainer');
+    let list = JSON.parse(localStorage.getItem('aura_custom_licenses') || '[]');
+    
+    if (list.length === 0) {
+        container.innerHTML = '<div style="text-align:center; color:var(--text-secondary); padding:12px;">발급된 키가 없습니다.</div>';
+        return;
+    }
+
+    container.innerHTML = '';
+    list.forEach(key => {
+        const item = document.createElement('div');
+        item.className = 'license-item';
+        item.innerHTML = `<span>${key}</span> <button style="background:none; border:none; color:#34a853; cursor:pointer; font-size:12px;" onclick="copyKey('${key}')">복사</button>`;
+        container.appendChild(item);
+    });
+}
+
+function copyKey(key) {
+    navigator.clipboard.writeText(key);
+    alert('복사되었습니다: ' + key);
+}
+</script>
+</body>
+</html>
