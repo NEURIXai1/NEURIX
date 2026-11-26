@@ -764,10 +764,10 @@ svg.icon {
 </div>
 
 <script>
-// ngrok 고정 도메인 엔드포인트 설정 (1.0과 1.5 모두 동일한 고정 주소 공유)
+// LocalTunnel 최신 고정 엔드포인트 설정 (1.0과 1.5 모두 동일한 LocalTunnel 주소 공유)
 const ENDPOINTS = {
-    '1.0': 'https://shawl-pardon-catfish.ngrok-free.dev/v1/chat/completions',
-    '1.5': 'https://shawl-pardon-catfish.ngrok-free.dev/v1/chat/completions'
+    '1.0': 'https://spicy-bobcats-learn.loca.lt/v1/chat/completions',
+    '1.5': 'https://spicy-bobcats-learn.loca.lt/v1/chat/completions'
 };
 
 let currentUser = JSON.parse(localStorage.getItem('neurix_current_user') || 'null');
@@ -1252,7 +1252,7 @@ async function sendMessage() {
             method: 'POST',
             headers: { 
                 'Content-Type': 'application/json',
-                'ngrok-skip-browser-warning': 'true' // 👉 ngrok 경고 페이지 우회 헤더 추가 완료
+                'Bypass-Tunnel-Reminder': 'true' // LocalTunnel 경고 페이지 우회 헤더
             },
             body: JSON.stringify({
                 model: modelName,
