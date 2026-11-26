@@ -735,7 +735,7 @@ svg.icon {
         </div>
         <div class="input-group">
             <label>라이센스 키</label>
-            <input type="text" id="licenseInput" placeholder="예: NEURIX-PRO-xxxx" autocomplete="off">
+            <input type="text" id="licenseInput" placeholder="예: AURA-PRO-xxxx" autocomplete="off">
             <div class="error-msg" id="licenseError">유효하지 않거나 이미 사용된 키입니다.</div>
         </div>
         <div class="modal-footer">
@@ -964,16 +964,34 @@ function closeLicenseModal() {
     document.getElementById('licenseModal').classList.remove('open');
 }
 
+// 알고리즘 체크섬 검증 방식 (관리자 페이지와 완벽 연동)
 function verifyLicense() {
     const inputKey = document.getElementById('licenseInput').value.trim();
     const errEl = document.getElementById('licenseError');
+    let isValid = false;
 
-    let customList = JSON.parse(localStorage.getItem('neurix_custom_licenses') || '[]');
     let defaultList = ['NEURIX-VIP-2026', 'NEURIX-PRO-777', 'MASTER-NEURIX'];
-    let allValidKeys = [...defaultList, ...customList];
+    if (defaultList.includes(inputKey)) {
+        isValid = true;
+    } else if (inputKey.startsWith('AURA-PRO-')) {
+        const parts = inputKey.split('-');
+        if (parts.length === 4 && parts[2].length === 4 && parts[3].length === 4) {
+            let part1 = parts[2];
+            let givenPart2 = parts[3];
+            let hash = 0;
+            for (let i = 0; i < part1.length; i++) {
+                hash = (hash * 31 + part1.charCodeAt(i)) % 10000;
+            }
+            let expectedPart2 = hash.toString(36).toUpperCase().padStart(4, 'X').slice(-4);
+            if (givenPart2 === expectedPart2) {
+                isValid = true;
+            }
+        }
+    }
+
     let usedKeysMap = JSON.parse(localStorage.getItem('neurix_used_keys_map') || '{}');
 
-    if (!allValidKeys.includes(inputKey)) {
+    if (!isValid) {
         errEl.textContent = '유효하지 않은 라이센스 키입니다.';
         errEl.style.display = 'block';
         return;
