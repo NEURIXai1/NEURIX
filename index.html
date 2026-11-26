@@ -1246,12 +1246,14 @@ async function sendMessage() {
         else if (config.lang === 'en') systemPromptText += ' You MUST reply in English.';
 
         const targetUrl = ENDPOINTS[config.activeTier];
-        // 1.0 선택 시 3B 모델, 1.5 선택 시 7B 모델명 자동 매핑
         const modelName = config.activeTier === '1.5' ? 'huihui_ai/qwen2.5-abliterate:7b' : 'huihui_ai/qwen2.5-abliterate:3b';
 
         const res = await fetch(targetUrl, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 
+                'Content-Type': 'application/json',
+                'ngrok-skip-browser-warning': 'true' // 👉 ngrok 경고 페이지 우회 헤더 추가 완료
+            },
             body: JSON.stringify({
                 model: modelName,
                 stream: true,
