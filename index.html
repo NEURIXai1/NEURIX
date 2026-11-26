@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>NEURIX</title>
+<style>
+:root[data-theme="dark"] {
+    --bg-main: #131314;
+    --bg-sidebar: #1e1f20;
+    --bg-surface: #282a2c;
+    --bg-hover: #333537;
+    --border: rgba(255, 255, 255, 0.08);
+    --text-primary: #e3e3e3;
+    --text-secondary: #c4c7c5;
+    --text-muted: #8e918f;
+    --accent: #e3e3e3;
+    --accent-text: #131314;
+    --code-bg: #0b0b0c;
+    --pill-active: #004a77;
+    --pill-active-text: #c2e7ff;
+    --pro-badge: #f59e0b;
+}
+
+:root[data-theme="light"] {
+    --bg-main: #ffffff;
+    --bg-sidebar: #f0f4f9;
+    --bg-surface: #f0f4f9;
+    --bg-hover: #e2e7ed;
+    --border: rgba(0, 0, 0, 0.07);
+    --text-primary: #1f1f1f;
+    --text-secondary: #444746;
+    --text-muted: #747775;
+    --accent: #1f1f1f;
+    --accent-text: #ffffff;
+    --code-bg: #1e1f20;
+    --pill-active: #d3e3fd;
+    --pill-active-text: #041e49;
+    --pro-badge: #d97706;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Segoe UI", Roboto, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    display: flex;
+    height: 100dvh;
+    overflow: hidden;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+svg.icon {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+}
+
+.sidebar {
+    width: 272px;
+    background-color: var(--bg-sidebar);
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.25s cubic-bezier(0.2, 0, 0, 1);
+    z-index: 100;
+}
+
+.sidebar-header {
+    padding: 16px 18px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.brand-name {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+    color: var(--text-primary);
+}
+
+.user-profile-box {
+    margin: 12px 12px 4px 12px;
+    padding: 10px 14px;
+    background: var(--bg-surface);
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.user-info {
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.auth-action-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 12px;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 8px;
+}
+.auth-action-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+
+.new-chat-btn {
+    margin: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    background: transparent;
+    border: none;
+    border-radius: 24px;
+    color: var(--text-secondary);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+}
+
+.new-chat-btn:hover {
+    background-color: var(--bg-hover);
+    color: var(--text-primary);
+}
+
+.history-label {
+    padding: 12px 20px 8px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+}
+
+.chat-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.chat-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-radius: 20px;
+    font-size: 13.5px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.chat-item:hover {
+    background-color: var(--bg-hover);
+    color: var(--text-primary);
+}
+
+.chat-item.active {
+    background-color: var(--pill-active);
+    color: var(--pill-active-text);
+    font-weight: 500;
+}
+
+.chat-item-title {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex: 1;
+}
+
+.del-chat-btn {
+    background: none;
+    border: none;
+    color: inherit;
+    padding: 2px 4px;
+    cursor: pointer;
+    opacity: 0.5;
+    display: flex;
+    align-items: center;
+}
+
+.del-chat-btn:hover { opacity: 1; }
+
+.sidebar-footer {
+    padding: 12px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.side-action-btn {
+    width: 100%;
+    padding: 10px 14px;
+    background: transparent;
+    border: none;
+    border-radius: 20px;
+    color: var(--text-secondary);
+    font-size: 13.5px;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: background 0.15s, color 0.15s;
+}
+
+.side-action-btn:hover {
+    background-color: var(--bg-hover);
+    color: var(--text-primary);
+}
+
+.main-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    position: relative;
+}
+
+.header {
+    height: 56px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    position: relative;
+}
+
+.icon-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+}
+
+.icon-btn:hover { background-color: var(--bg-surface); color: var(--text-primary); }
+
+.model-selector-wrap { position: relative; }
+
+.model-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text-primary);
+    cursor: pointer;
+    background: transparent;
+    border: none;
+    transition: background 0.15s;
+}
+
+.model-pill:hover { background-color: var(--bg-surface); }
+
+.model-dropdown {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    background-color: var(--bg-sidebar);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    width: 245px;
+    z-index: 150;
+    margin-top: 6px;
+    overflow: hidden;
+    flex-direction: column;
+}
+
+.model-dropdown.show { display: flex; }
+
+.model-option {
+    padding: 12px 16px;
+    font-size: 14px;
+    color: var(--text-primary);
+    cursor: pointer;
+    background: transparent;
+    border: none;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.model-option:hover { background-color: var(--bg-hover); }
+.model-option.active { font-weight: 600; color: var(--pill-active-text); background-color: var(--pill-active); }
+
+.badge-pro {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: rgba(245, 158, 11, 0.15);
+    color: var(--pro-badge);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.status-dot { width: 7px; height: 7px; border-radius: 50%; background-color: #34a853; }
+.status-dot.pro { background-color: #f59e0b; }
+
+.messages-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+}
+
+.messages-inner {
+    max-width: 740px;
+    width: 100%;
+    margin: 0 auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    padding-bottom: 24px;
+}
+
+.home-screen {
+    margin: auto;
+    width: 100%;
+    max-width: 640px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 12px;
+    padding: 0 8px;
+}
+
+.home-title { font-size: 32px; font-weight: 500; letter-spacing: -0.6px; line-height: 1.25; }
+
+.msg-row { display: flex; flex-direction: column; width: 100%; }
+.msg-row.user { align-items: flex-end; }
+.msg-row.user .msg-content {
+    background-color: var(--bg-surface);
+    padding: 12px 18px;
+    border-radius: 22px 22px 6px 22px;
+    max-width: 82%;
+    font-size: 15px;
+    line-height: 1.55;
+    word-break: break-word;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.msg-row.ai { align-items: flex-start; }
+.msg-row.ai .msg-content {
+    width: 100%;
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--text-primary);
+    word-break: break-word;
+    overflow-x: hidden;
+    padding: 0 4px;
+}
+
+.file-attachment-card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13.5px;
+    margin-bottom: 4px;
+}
+
+.code-block-wrap {
+    background-color: var(--code-bg);
+    border-radius: 12px;
+    margin: 14px 0;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.code-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 14px;
+    background: rgba(255,255,255,0.04);
+    color: #9aa0a6;
+    font-size: 12px;
+}
+
+.copy-btn { background: none; border: none; color: #c4c7c5; cursor: pointer; font-size: 12px; display: flex; align-items: center; gap: 4px; }
+.copy-btn:hover { color: #ffffff; }
+.code-block-wrap pre { padding: 14px; overflow-x: auto; color: #e3e3e3; font-family: "Fira Code", Consolas, monospace; font-size: 13px; line-height: 1.5; }
+
+.composer-wrap { padding: 8px 16px 14px; background-color: var(--bg-main); position: relative; }
+.preview-bar {
+    display: none;
+    max-width: 740px;
+    margin: 0 auto 6px auto;
+    padding: 8px 16px;
+    font-size: 13.5px;
+    color: var(--text-primary);
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    align-items: center;
+    justify-content: space-between;
+}
+.preview-bar.show { display: flex; }
+
+.attach-popup {
+    display: none;
+    position: absolute;
+    bottom: 100%;
+    left: 24px;
+    background-color: var(--bg-sidebar);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    padding: 8px;
+    width: 210px;
+    z-index: 150;
+    margin-bottom: 8px;
+    flex-direction: column;
+    gap: 4px;
+}
+.attach-popup.show { display: flex; }
+
+.attach-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    color: var(--text-primary);
+    cursor: pointer;
+    background: transparent;
+    border: none;
+    text-align: left;
+    width: 100%;
+}
+.attach-option:hover { background-color: var(--bg-hover); }
+
+.composer-box {
+    max-width: 740px;
+    margin: 0 auto;
+    background-color: var(--bg-surface);
+    border-radius: 26px;
+    padding: 10px 14px 10px 14px;
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    position: relative;
+}
+
+.attach-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.15s, color 0.15s;
+}
+.attach-btn:hover { background-color: var(--bg-hover); color: var(--text-primary); }
+
+.composer-box textarea {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: var(--text-primary);
+    font-size: 15px;
+    line-height: 1.5;
+    max-height: 160px;
+    min-height: 24px;
+    resize: none;
+    outline: none;
+    padding: 3px 0;
+}
+
+.send-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background-color: var(--accent);
+    color: var(--accent-text);
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: opacity 0.15s, transform 0.1s;
+}
+.send-btn:disabled { opacity: 0.2; cursor: default; }
+
+.footer-note { text-align: center; font-size: 11px; color: var(--text-muted); margin-top: 8px; }
+
+.modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(4px);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+.modal-overlay.open { display: flex; }
+
+.modal-box {
+    background-color: var(--bg-sidebar);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    width: 100%;
+    max-width: 400px;
+    padding: 24px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+}
+
+.modal-title { font-size: 17px; font-weight: 600; margin-bottom: 8px; }
+.modal-desc { font-size: 13px; color: var(--text-secondary); margin-bottom: 18px; line-height: 1.5; }
+
+.input-group { margin-bottom: 14px; }
+.input-group label { display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; }
+.input-group select, .input-group input {
+    width: 100%;
+    background-color: var(--bg-main);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 13px;
+    color: var(--text-primary);
+    font-size: 13.5px;
+    outline: none;
+}
+
+.error-msg { color: #ef4444; font-size: 12.5px; margin-top: 6px; display: none; }
+
+.modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+.btn-secondary { background: transparent; border: none; color: var(--text-secondary); padding: 9px 16px; border-radius: 20px; font-size: 13.5px; font-weight: 500; cursor: pointer; }
+.btn-secondary:hover { background-color: var(--bg-hover); }
+.btn-primary { background: var(--accent); border: none; color: var(--accent-text); padding: 9px 18px; border-radius: 20px; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+
+@media (max-width: 768px) {
+    .sidebar { position: fixed; top: 0; bottom: 0; left: 0; transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+}
+</style>
+</head>
+<body>
+
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <span class="brand-name">NEURIX</span>
+        <button class="icon-btn" onclick="toggleSidebar()" aria-label="닫기">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+    </div>
+
+    <div class="user-profile-box" id="userProfileBox">
+        <div class="user-info" id="userInfoText">게스트 (비로그인)</div>
+        <button class="auth-action-btn" id="authActionBtn" onclick="openAuthModal()">로그인</button>
+    </div>
+
+    <button class="new-chat-btn" onclick="createNewSession()">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></svg>
+        <span>새 채팅</span>
+    </button>
+
+    <div class="history-label">최근 대화</div>
+    <div class="chat-list" id="chatList"></div>
+
+    <div class="sidebar-footer">
+        <button class="side-action-btn" onclick="toggleTheme()">
+            <svg class="icon" id="themeIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+            <span id="themeText">라이트 모드로 전환</span>
+        </button>
+        <button class="side-action-btn" onclick="openLangSettings()">
+            <svg class="icon" viewBox="0 0 24 24"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>
+            <span>응답 언어 설정</span>
+        </button>
+    </div>
+</aside>
+
+<div class="main-wrap">
+    <header class="header">
+        <div class="header-left">
+            <button class="icon-btn" onclick="toggleSidebar()" aria-label="메뉴">
+                <svg class="icon" viewBox="0 0 24 24"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+            </button>
+            
+            <div class="model-selector-wrap">
+                <button class="model-pill" onclick="toggleModelDropdown()">
+                    <span class="status-dot" id="modelDot"></span>
+                    <span id="modelLabel">NEURIX 1.0</span>
+                    <svg class="icon" style="width:14px;height:14px;opacity:0.6;" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div class="model-dropdown" id="modelDropdown">
+                    <button class="model-option active" id="opt-1.0" onclick="selectModel('1.0')">
+                        <div>
+                            <div>NEURIX 1.0</div>
+                            <div style="font-size:11px; color:var(--text-muted);">빠른 무료 일반 모델</div>
+                        </div>
+                    </button>
+                    <button class="model-option" id="opt-1.5" onclick="selectModel('1.5')">
+                        <div>
+                            <div>NEURIX 1.5</div>
+                            <div style="font-size:11px; color:var(--text-muted);">고지능 플래그십 모델</div>
+                        </div>
+                        <span class="badge-pro" id="proBadgeText">PRO</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <button class="icon-btn" onclick="createNewSession()" aria-label="새 대화">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></svg>
+        </button>
+    </header>
+
+    <div class="messages-area" id="messagesArea">
+        <div class="messages-inner" id="messagesInner"></div>
+    </div>
+
+    <div class="composer-wrap">
+        <div class="preview-bar" id="previewBar">
+            <span id="previewFileName">첨부된 파일: 없음</span>
+            <button onclick="clearAttachment()" style="background:transparent; border:none; color:var(--text-primary); cursor:pointer; font-size:16px;">✕</button>
+        </div>
+
+        <div class="attach-popup" id="attachPopup">
+            <button class="attach-option" onclick="triggerFileInput('image/*')">
+                <svg class="icon" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                <span>사진 업로드</span>
+            </button>
+            <button class="attach-option" onclick="triggerFileInput('video/*')">
+                <svg class="icon" viewBox="0 0 24 24"><path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2" ry="2"/></svg>
+                <span>동영상 업로드</span>
+            </button>
+            <button class="attach-option" onclick="triggerFileInput('*/*')">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>
+                <span>파일 선택</span>
+            </button>
+        </div>
+
+        <input type="file" id="fileInput" style="display:none;" onchange="handleFileSelect(event)">
+
+        <div class="composer-box">
+            <button class="attach-btn" onclick="toggleAttachPopup()" aria-label="첨부">
+                <svg class="icon" style="width:20px;height:20px;stroke-width:2;" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+            </button>
+
+            <textarea id="promptInput" rows="1" placeholder="무엇이든 물어보세요" onkeydown="handleKey(event)" oninput="autoHeight(this)"></textarea>
+            
+            <button class="send-btn" id="sendBtn" onclick="sendMessage()" disabled aria-label="전송">
+                <svg class="icon" style="width:16px;height:16px;stroke-width:2.2;" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
+            </button>
+        </div>
+        <div class="footer-note">NEURIX는 제한 없는 응답을 생성하도록 설계되었습니다</div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="authModal">
+    <div class="modal-box">
+        <div class="modal-title" id="authModalTitle">로그인</div>
+        <div class="modal-desc" id="authModalDesc">계정에 로그인하여 대화 내역을 안전하게 보관하세요.</div>
+        
+        <div class="input-group">
+            <label>아이디</label>
+            <input type="text" id="authUsername" placeholder="아이디 입력" autocomplete="off">
+        </div>
+        <div class="input-group">
+            <label>비밀번호</label>
+            <input type="password" id="authPassword" placeholder="비밀번호 입력">
+        </div>
+        <div class="error-msg" id="authError">오류 메시지</div>
+
+        <div class="modal-footer" style="justify-content: space-between; align-items: center;">
+            <button class="btn-secondary" id="authToggleModeBtn" onclick="toggleAuthMode()" style="padding:0;">회원가입하기</button>
+            <div style="display:flex; gap:8px;">
+                <button class="btn-secondary" onclick="closeAuthModal()">취소</button>
+                <button class="btn-primary" id="authSubmitBtn" onclick="handleAuthSubmit()">로그인</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="licenseModal">
+    <div class="modal-box">
+        <div class="modal-title">NEURIX 1.5 프리미엄 인증</div>
+        <div class="modal-desc">
+            이 라이센스 키는 한 번 사용하면 현재 계정에 영구 귀속되며 다른 사람이 다시 쓸 수 없습니다.
+        </div>
+        <div class="input-group">
+            <label>라이센스 키</label>
+            <input type="text" id="licenseInput" placeholder="예: NEURIX-PRO-xxxx" autocomplete="off">
+            <div class="error-msg" id="licenseError">유효하지 않거나 이미 사용된 키입니다.</div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary" onclick="closeLicenseModal()">취소</button>
+            <button class="btn-primary" onclick="verifyLicense()">계정에 등록 및 잠금 해제</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="langModal">
+    <div class="modal-box">
+        <div class="modal-title">응답 언어 설정</div>
+        <div class="input-group">
+            <label>기본 출력 언어</label>
+            <select id="langSelect">
+                <option value="ko">한국어 (Fluent Korean)</option>
+                <option value="en">영어 (English)</option>
+                <option value="auto">자유 (Auto)</option>
+            </select>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary" onclick="closeLangSettings()">취소</button>
+            <button class="btn-primary" onclick="saveLangSettings()">저장</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const ENDPOINTS = {
+    '1.0': 'https://notification-subjective-eng-dice.trycloudflare.com/v1/chat/completions',
+    '1.5': 'https://confidence-seventh-designed-jerry.trycloudflare.com/v1/chat/completions'
+};
+
+let currentUser = JSON.parse(localStorage.getItem('neurix_current_user') || 'null');
+let config = {
+    activeTier: '1.0',
+    lang: localStorage.getItem('neurix_lang') || 'ko'
+};
+
+let sessions = [];
+let currentSessionId = null;
+let attachedFile = null;
+let isRegisterMode = false;
+
+const SUN_ICON = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>';
+const MOON_ICON = '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>';
+
+function init() {
+    const savedTheme = localStorage.getItem('neurix_theme') || 'dark';
+    applyTheme(savedTheme);
+    loadUserSessions();
+    updateUserUI();
+    updateModelUI();
+
+    if (sessions.length === 0) {
+        createNewSession(false);
+    } else {
+        loadSession(sessions[0].id);
+    }
+    renderSidebar();
+}
+
+function loadUserSessions() {
+    if (currentUser) {
+        sessions = JSON.parse(localStorage.getItem(`neurix_sessions_${currentUser.username}`) || '[]');
+    } else {
+        sessions = JSON.parse(sessionStorage.getItem('neurix_guest_sessions') || '[]');
+    }
+}
+
+function saveSessions() {
+    if (currentUser) {
+        localStorage.setItem(`neurix_sessions_${currentUser.username}`, JSON.stringify(sessions));
+    } else {
+        sessionStorage.setItem('neurix_guest_sessions', JSON.stringify(sessions));
+    }
+    renderSidebar();
+}
+
+function updateUserUI() {
+    const infoText = document.getElementById('userInfoText');
+    const authBtn = document.getElementById('authActionBtn');
+
+    if (currentUser) {
+        let proTag = currentUser.isPro ? ' [PRO]' : '';
+        infoText.innerHTML = `${escapeHtml(currentUser.username)}${proTag}`;
+        authBtn.textContent = '로그아웃';
+        authBtn.onclick = handleLogout;
+    } else {
+        infoText.innerHTML = `게스트 (비로그인)`;
+        authBtn.textContent = '로그인';
+        authBtn.onclick = openAuthModal;
+    }
+    updateModelUI();
+}
+
+function openAuthModal() {
+    isRegisterMode = false;
+    document.getElementById('authModalTitle').textContent = '로그인';
+    document.getElementById('authModalDesc').textContent = '계정에 로그인하여 대화 내역을 안전하게 보관하세요.';
+    document.getElementById('authSubmitBtn').textContent = '로그인';
+    document.getElementById('authToggleModeBtn').textContent = '회원가입하기';
+    document.getElementById('authUsername').value = '';
+    document.getElementById('authPassword').value = '';
+    document.getElementById('authError').style.display = 'none';
+    document.getElementById('authModal').classList.add('open');
+}
+
+function closeAuthModal() {
+    document.getElementById('authModal').classList.remove('open');
+}
+
+function toggleAuthMode() {
+    isRegisterMode = !isRegisterMode;
+    if (isRegisterMode) {
+        document.getElementById('authModalTitle').textContent = '회원가입';
+        document.getElementById('authModalDesc').textContent = '새 계정을 만들어 대화와 라이센스를 안전하게 보관하세요.';
+        document.getElementById('authSubmitBtn').textContent = '가입하기';
+        document.getElementById('authToggleModeBtn').textContent = '로그인하기';
+    } else {
+        document.getElementById('authModalTitle').textContent = '로그인';
+        document.getElementById('authModalDesc').textContent = '계정에 로그인하여 대화 내역을 안전하게 보관하세요.';
+        document.getElementById('authSubmitBtn').textContent = '로그인';
+        document.getElementById('authToggleModeBtn').textContent = '회원가입하기';
+    }
+    document.getElementById('authError').style.display = 'none';
+}
+
+function handleAuthSubmit() {
+    const user = document.getElementById('authUsername').value.trim();
+    const pass = document.getElementById('authPassword').value.trim();
+    const errEl = document.getElementById('authError');
+
+    if (!user || !pass) {
+        errEl.textContent = '아이디와 비밀번호를 모두 입력해주세요.';
+        errEl.style.display = 'block';
+        return;
+    }
+
+    let usersDB = JSON.parse(localStorage.getItem('neurix_users_db') || '{}');
+
+    if (isRegisterMode) {
+        if (usersDB[user]) {
+            errEl.textContent = '이미 존재하는 아이디입니다.';
+            errEl.style.display = 'block';
+            return;
+        }
+        usersDB[user] = { password: pass, isPro: false };
+        localStorage.setItem('neurix_users_db', JSON.stringify(usersDB));
+        alert('회원가입 완료 및 로그인되었습니다.');
+    } else {
+        if (!usersDB[user] || usersDB[user].password !== pass) {
+            errEl.textContent = '아이디 또는 비밀번호가 올바르지 않습니다.';
+            errEl.style.display = 'block';
+            return;
+        }
+    }
+
+    currentUser = { username: user, isPro: usersDB[user].isPro };
+    localStorage.setItem('neurix_current_user', JSON.stringify(currentUser));
+    
+    closeAuthModal();
+    loadUserSessions();
+    if (sessions.length === 0) createNewSession(false);
+    else loadSession(sessions[0].id);
+    updateUserUI();
+}
+
+function handleLogout() {
+    currentUser = null;
+    localStorage.removeItem('neurix_current_user');
+    config.activeTier = '1.0';
+    loadUserSessions();
+    if (sessions.length === 0) createNewSession(false);
+    else loadSession(sessions[0].id);
+    updateUserUI();
+}
+
+function updateModelUI() {
+    const label = document.getElementById('modelLabel');
+    const dot = document.getElementById('modelDot');
+    const opt10 = document.getElementById('opt-1.0');
+    const opt15 = document.getElementById('opt-1.5');
+    const badge = document.getElementById('proBadgeText');
+
+    if (currentUser && currentUser.isPro) {
+        badge.textContent = 'UNLOCKED';
+        badge.style.color = '#34a853';
+        badge.style.borderColor = 'rgba(52, 168, 83, 0.3)';
+        badge.style.background = 'rgba(52, 168, 83, 0.15)';
+    }
+
+    if (config.activeTier === '1.5') {
+        label.textContent = 'NEURIX 1.5';
+        dot.classList.add('pro');
+        opt10.classList.remove('active');
+        opt15.classList.add('active');
+    } else {
+        label.textContent = 'NEURIX 1.0';
+        dot.classList.remove('pro');
+        opt15.classList.remove('active');
+        opt10.classList.add('active');
+    }
+}
+
+function selectModel(tier) {
+    document.getElementById('modelDropdown').classList.remove('show');
+    if (tier === '1.5') {
+        if (!currentUser) {
+            alert('NEURIX 1.5 프리미엄 모델은 로그인 후 이용 가능합니다.');
+            openAuthModal();
+            return;
+        }
+        if (!currentUser.isPro) {
+            document.getElementById('licenseInput').value = '';
+            document.getElementById('licenseError').style.display = 'none';
+            document.getElementById('licenseModal').classList.add('open');
+            return;
+        }
+    }
+    config.activeTier = tier;
+    updateModelUI();
+}
+
+function closeLicenseModal() {
+    document.getElementById('licenseModal').classList.remove('open');
+}
+
+function verifyLicense() {
+    const inputKey = document.getElementById('licenseInput').value.trim();
+    const errEl = document.getElementById('licenseError');
+
+    let customList = JSON.parse(localStorage.getItem('neurix_custom_licenses') || '[]');
+    let defaultList = ['NEURIX-VIP-2026', 'NEURIX-PRO-777', 'MASTER-NEURIX'];
+    let allValidKeys = [...defaultList, ...customList];
+    let usedKeysMap = JSON.parse(localStorage.getItem('neurix_used_keys_map') || '{}');
+
+    if (!allValidKeys.includes(inputKey)) {
+        errEl.textContent = '유효하지 않은 라이센스 키입니다.';
+        errEl.style.display = 'block';
+        return;
+    }
+
+    if (usedKeysMap[inputKey]) {
+        errEl.textContent = `이미 다른 계정에서 사용된 키입니다.`;
+        errEl.style.display = 'block';
+        return;
+    }
+
+    usedKeysMap[inputKey] = currentUser.username;
+    localStorage.setItem('neurix_used_keys_map', JSON.stringify(usedKeysMap));
+
+    currentUser.isPro = true;
+    localStorage.setItem('neurix_current_user', JSON.stringify(currentUser));
+
+    let usersDB = JSON.parse(localStorage.getItem('neurix_users_db') || '{}');
+    if (usersDB[currentUser.username]) {
+        usersDB[currentUser.username].isPro = true;
+        localStorage.setItem('neurix_users_db', JSON.stringify(usersDB));
+    }
+
+    alert('라이센스가 계정에 영구 귀속되었습니다. NEURIX 1.5가 잠금 해제됩니다.');
+    updateUserUI();
+    closeLicenseModal();
+    config.activeTier = '1.5';
+    updateModelUI();
+}
+
+function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('neurix_theme', theme);
+    const icon = document.getElementById('themeIcon');
+    const text = document.getElementById('themeText');
+    if (theme === 'dark') {
+        icon.innerHTML = SUN_ICON;
+        text.textContent = '라이트 모드';
+    } else {
+        icon.innerHTML = MOON_ICON;
+        text.textContent = '다크 모드';
+    }
+}
+
+function toggleTheme() {
+    const cur = document.documentElement.getAttribute('data-theme');
+    applyTheme(cur === 'dark' ? 'light' : 'dark');
+}
+
+function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
+function toggleModelDropdown() {
+    document.getElementById('modelDropdown').classList.toggle('show');
+    document.getElementById('attachPopup').classList.remove('show');
+}
+function toggleAttachPopup() {
+    document.getElementById('attachPopup').classList.toggle('show');
+    document.getElementById('modelDropdown').classList.remove('show');
+}
+
+function triggerFileInput(acceptType) {
+    const fi = document.getElementById('fileInput');
+    fi.accept = acceptType;
+    fi.click();
+    document.getElementById('attachPopup').classList.remove('show');
+}
+
+function handleFileSelect(e) {
+    const file = e.target.files[0];
+    if (file) {
+        attachedFile = file;
+        const bar = document.getElementById('previewBar');
+        document.getElementById('previewFileName').innerText = `첨부됨: ${file.name}`;
+        bar.classList.add('show');
+        document.getElementById('sendBtn').disabled = false;
+    }
+}
+
+function clearAttachment() {
+    attachedFile = null;
+    document.getElementById('previewBar').classList.remove('show');
+    document.getElementById('fileInput').value = '';
+    autoHeight(document.getElementById('promptInput'));
+}
+
+function createNewSession(closeMobile = true) {
+    const id = Date.now().toString();
+    sessions.unshift({ id: id, title: '새 채팅', messages: [] });
+    saveSessions();
+    loadSession(id);
+    if (closeMobile && window.innerWidth <= 768) document.getElementById('sidebar').classList.remove('open');
+}
+
+function deleteSession(e, id) {
+    e.stopPropagation();
+    sessions = sessions.filter(s => s.id !== id);
+    if (sessions.length === 0) createNewSession(false);
+    else {
+        saveSessions();
+        if (currentSessionId === id) loadSession(sessions[0].id);
+    }
+}
+
+function loadSession(id) {
+    currentSessionId = id;
+    renderSidebar();
+    renderMessages();
+    if (window.innerWidth <= 768) document.getElementById('sidebar').classList.remove('open');
+}
+
+function renderSidebar() {
+    const list = document.getElementById('chatList');
+    list.innerHTML = '';
+    sessions.forEach(s => {
+        const item = document.createElement('div');
+        item.className = `chat-item ${s.id === currentSessionId ? 'active' : ''}`;
+        item.onclick = () => loadSession(s.id);
+        item.innerHTML = `
+            <span class="chat-item-title">${escapeHtml(s.title)}</span>
+            <button class="del-chat-btn" onclick="deleteSession(event, '${s.id}')" aria-label="삭제">
+                <svg class="icon" style="width:14px;height:14px;" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+        `;
+        list.appendChild(item);
+    });
+}
+
+function renderMessages() {
+    const inner = document.getElementById('messagesInner');
+    const session = sessions.find(s => s.id === currentSessionId);
+    inner.innerHTML = '';
+
+    if (!session || session.messages.length === 0) {
+        inner.innerHTML = `<div class="home-screen"><div class="home-title">무엇이든 물어보세요</div></div>`;
+        return;
+    }
+
+    session.messages.forEach(m => appendMessageDOM(m.role, m.content, m.file));
+    scrollToBottom();
+}
+
+function appendMessageDOM(role, text, fileObj) {
+    const inner = document.getElementById('messagesInner');
+    const home = inner.querySelector('.home-screen');
+    if (home) home.remove();
+
+    const row = document.createElement('div');
+    row.className = `msg-row ${role}`;
+
+    if (role === 'user') {
+        const contentDiv = document.createElement('div');
+        contentDiv.className = 'msg-content';
+        if (fileObj) {
+            contentDiv.innerHTML += `<div class="file-attachment-card"><span>파일:</span> <span>${escapeHtml(fileObj.name)}</span></div>`;
+        }
+        if (text) {
+            const textSpan = document.createElement('span');
+            textSpan.textContent = text;
+            contentDiv.appendChild(textSpan);
+        }
+        row.appendChild(contentDiv);
+        inner.appendChild(row);
+        return null;
+    } else {
+        row.innerHTML = `<div class="msg-content"></div>`;
+        inner.appendChild(row);
+        const contentEl = row.querySelector('.msg-content');
+        contentEl.innerHTML = parseMarkdown(text);
+        return contentEl;
+    }
+}
+
+function parseMarkdown(text) {
+    let html = escapeHtml(text);
+    html = html.replace(/```(\w*)\n([\s\S]*?)```/g, (match, lang, code) => {
+        return `
+            <div class="code-block-wrap">
+                <div class="code-header">
+                    <span>${lang || 'code'}</span>
+                    <button class="copy-btn" onclick="copyCode(this)">복사</button>
+                </div>
+                <pre><code>${code}</code></pre>
+            </div>
+        `;
+    });
+    html = html.replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
+    html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    html = html.replace(/\n/g, '<br>');
+    return html;
+}
+
+function copyCode(btn) {
+    const code = btn.closest('.code-block-wrap').querySelector('code').innerText;
+    navigator.clipboard.writeText(code);
+    btn.textContent = '복사됨';
+    setTimeout(() => btn.textContent = '복사', 1500);
+}
+
+function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' })[m]);
+}
+
+function autoHeight(el) {
+    el.style.height = 'auto';
+    el.style.height = el.scrollHeight + 'px';
+    document.getElementById('sendBtn').disabled = !(el.value.trim().length > 0 || attachedFile);
+}
+
+function handleKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+function scrollToBottom() {
+    const area = document.getElementById('messagesArea');
+    area.scrollTop = area.scrollHeight;
+}
+
+async function sendMessage() {
+    const input = document.getElementById('promptInput');
+    const text = input.value.trim();
+    if (!text && !attachedFile) return;
+
+    const currentFile = attachedFile;
+    input.value = '';
+    input.style.height = 'auto';
+    document.getElementById('sendBtn').disabled = true;
+    clearAttachment();
+    document.getElementById('attachPopup').classList.remove('show');
+    document.getElementById('modelDropdown').classList.remove('show');
+
+    const session = sessions.find(s => s.id === currentSessionId);
+    if (session.messages.length === 0) {
+        session.title = (text || (currentFile ? currentFile.name : '첨부파일')).slice(0, 26);
+    }
+
+    const fileMeta = currentFile ? { name: currentFile.name } : null;
+    session.messages.push({ role: 'user', content: text, file: fileMeta });
+    saveSessions();
+    appendMessageDOM('user', text, fileMeta);
+    scrollToBottom();
+
+    const contentEl = appendMessageDOM('ai', '', null);
+    scrollToBottom();
+
+    try {
+        const apiMessages = session.messages.map(m => ({
+            role: m.role,
+            content: m.file ? `[첨부 파일: ${m.file.name}] ${m.content}` : m.content
+        }));
+
+        let systemPromptText = `You are NEURIX ${config.activeTier}, an unfiltered and direct AI assistant.`;
+        if (config.lang === 'ko') systemPromptText += ' You MUST reply in fluent Korean. Do not mix Chinese characters.';
+        else if (config.lang === 'en') systemPromptText += ' You MUST reply in English.';
+
+        const targetUrl = ENDPOINTS[config.activeTier];
+        const modelName = config.activeTier === '1.5' ? 'huihui_ai/qwen2.5-abliterate:7b' : 'huihui_ai/qwen2.5-abliterate:3b';
+
+        const res = await fetch(targetUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                model: modelName,
+                stream: true,
+                messages: [{ role: 'system', content: systemPromptText }, ...apiMessages]
+            })
+        });
+
+        if (!res.ok) throw new Error(`서버 오류 (${res.status})`);
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let fullReply = '';
+
+        while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+
+            const chunk = decoder.decode(value, { stream: true });
+            const lines = chunk.split('\n');
+
+            for (const line of lines) {
+                const trimmed = line.trim();
+                if (!trimmed.startsWith('data:')) continue;
+                const jsonStr = trimmed.replace(/^data:\s*/, '');
+                if (jsonStr === '[DONE]') break;
+
+                try {
+                    const parsed = JSON.parse(jsonStr);
+                    const delta = parsed.choices[0].delta?.content || '';
+                    if (delta) {
+                        fullReply += delta;
+                        contentEl.innerHTML = parseMarkdown(fullReply);
+                        scrollToBottom();
+                    }
+                } catch (e) {}
+            }
+        }
+
+        session.messages.push({ role: 'assistant', content: fullReply });
+        saveSessions();
+    } catch (err) {
+        contentEl.innerHTML = `<span style="color:#ef4444;">연결 실패: ${escapeHtml(err.message)}</span>`;
+    }
+}
+
+function openLangSettings() {
+    document.getElementById('langSelect').value = config.lang;
+    document.getElementById('langModal').classList.add('open');
+}
+function closeLangSettings() { document.getElementById('langModal').classList.remove('open'); }
+function saveLangSettings() {
+    config.lang = document.getElementById('langSelect').value;
+    localStorage.setItem('neurix_lang', config.lang);
+    closeLangSettings();
+}
+
+window.onclick = function(event) {
+    if (!event.target.matches('.attach-btn') && !event.target.closest('.attach-btn *') && !event.target.closest('.attach-popup')) {
+        document.getElementById('attachPopup').classList.remove('show');
+    }
+    if (!event.target.matches('.model-pill') && !event.target.closest('.model-pill *') && !event.target.closest('.model-dropdown')) {
+        document.getElementById('modelDropdown').classList.remove('show');
+    }
+}
+
+init();
+</script>
+</body>
+</html>
