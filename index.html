@@ -642,13 +642,13 @@ svg.icon {
                     <button class="model-option active" id="opt-1.0" onclick="selectModel('1.0')">
                         <div>
                             <div>NEURIX 1.0</div>
-                            <div style="font-size:11px; color:var(--text-muted);">빠른 무료 일반 모델</div>
+                            <div style="font-size:11px; color:var(--text-muted);">빠른 일반 모델 (3B)</div>
                         </div>
                     </button>
                     <button class="model-option" id="opt-1.5" onclick="selectModel('1.5')">
                         <div>
                             <div>NEURIX 1.5</div>
-                            <div style="font-size:11px; color:var(--text-muted);">고지능 플래그십 모델</div>
+                            <div style="font-size:11px; color:var(--text-muted);">고지능 플래그십 모델 (7B)</div>
                         </div>
                         <span class="badge-pro" id="proBadgeText">PRO</span>
                     </button>
@@ -764,10 +764,10 @@ svg.icon {
 </div>
 
 <script>
-// LocalTunnel 최신 고정 엔드포인트 설정 (1.0과 1.5 모두 동일한 LocalTunnel 주소 공유)
+// 새로 발급받은 LocalTunnel 엔드포인트 설정 (1.0과 1.5 모두 이 주소를 공통으로 사용)
 const ENDPOINTS = {
-    '1.0': 'https://spicy-bobcats-learn.loca.lt/v1/chat/completions',
-    '1.5': 'https://spicy-bobcats-learn.loca.lt/v1/chat/completions'
+    '1.0': 'https://six-onions-see.loca.lt/v1/chat/completions',
+    '1.5': 'https://six-onions-see.loca.lt/v1/chat/completions'
 };
 
 let currentUser = JSON.parse(localStorage.getItem('neurix_current_user') || 'null');
@@ -1246,6 +1246,7 @@ async function sendMessage() {
         else if (config.lang === 'en') systemPromptText += ' You MUST reply in English.';
 
         const targetUrl = ENDPOINTS[config.activeTier];
+        // 1.0 선택 시 3B 모델, 1.5 선택 시 7B 모델로 분기 요청
         const modelName = config.activeTier === '1.5' ? 'huihui_ai/qwen2.5-abliterate:7b' : 'huihui_ai/qwen2.5-abliterate:3b';
 
         const res = await fetch(targetUrl, {
