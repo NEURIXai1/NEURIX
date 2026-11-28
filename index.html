@@ -534,7 +534,8 @@ svg.icon {
     flex-shrink: 0;
     transition: opacity 0.15s, transform 0.1s;
 }
-.send-btn:disabled { opacity: 0.2; cursor: default; }
+/* 수정: 전송 버튼 비활성화 상태에서도 투명도를 높여서 클릭 인식이 되도록 보완 */
+.send-btn:disabled { opacity: 0.5; cursor: pointer; }
 
 .footer-note { text-align: center; font-size: 11px; color: var(--text-muted); margin-top: 8px; }
 
@@ -628,6 +629,7 @@ svg.icon {
 <div class="main-wrap">
     <header class="header">
         <div class="header-left">
+            <!-- 수정: 사이드바 열기 버튼 onclick 직접 지정 -->
             <button class="icon-btn" onclick="toggleSidebar()" aria-label="메뉴">
                 <svg class="icon" viewBox="0 0 24 24"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
             </button>
@@ -692,9 +694,10 @@ svg.icon {
                 <svg class="icon" style="width:20px;height:20px;stroke-width:2;" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
             </button>
 
-            <textarea id="promptInput" rows="1" placeholder="무엇이든 물어보세요" onkeydown="handleKey(event)" oninput="autoHeight(this)"></textarea>
+            <!-- 수정: oninput 직접 강제 바인딩 -->
+            <textarea id="promptInput" rows="1" placeholder="무엇이든 물어보세요" oninput="checkInputAndResize(this)" onkeydown="handleKey(event)"></textarea>
             
-            <button class="send-btn" id="sendBtn" onclick="sendMessage()" disabled aria-label="전송">
+            <button class="send-btn" id="sendBtn" onclick="sendMessage()" aria-label="전송">
                 <svg class="icon" style="width:16px;height:16px;stroke-width:2.2;" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
             </button>
         </div>
@@ -1041,7 +1044,12 @@ function toggleTheme() {
     applyTheme(cur === 'dark' ? 'light' : 'dark');
 }
 
-function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
+// 수정: 사이드바 열기/닫기 토글 함수 확실하게 구현
+function toggleSidebar() { 
+    const sidebar = document.getElementById('sidebar');
+    sidebar.classList.toggle('open'); 
+}
+
 function toggleModelDropdown() {
     document.getElementById('modelDropdown').classList.toggle('show');
     document.getElementById('attachPopup').classList.remove('show');
@@ -1065,7 +1073,6 @@ function handleFileSelect(e) {
         const bar = document.getElementById('previewBar');
         document.getElementById('previewFileName').innerText = `첨부됨: ${file.name}`;
         bar.classList.add('show');
-        document.getElementById('sendBtn').disabled = false;
     }
 }
 
@@ -1073,7 +1080,6 @@ function clearAttachment() {
     attachedFile = null;
     document.getElementById('previewBar').classList.remove('show');
     document.getElementById('fileInput').value = '';
-    autoHeight(document.getElementById('promptInput'));
 }
 
 function createNewSession(closeMobile = true) {
@@ -1081,7 +1087,9 @@ function createNewSession(closeMobile = true) {
     sessions.unshift({ id: id, title: '새 채팅', messages: [] });
     saveSessions();
     loadSession(id);
-    if (closeMobile && window.innerWidth <= 768) document.getElementById('sidebar').classList.remove('open');
+    if (closeMobile && window.innerWidth <= 768) {
+        document.getElementById('sidebar').classList.remove('open');
+    }
 }
 
 function deleteSession(e, id) {
@@ -1098,7 +1106,9 @@ function loadSession(id) {
     currentSessionId = id;
     renderSidebar();
     renderMessages();
-    if (window.innerWidth <= 768) document.getElementById('sidebar').classList.remove('open');
+    if (window.innerWidth <= 768) {
+        document.getElementById('sidebar').classList.remove('open');
+    }
 }
 
 function renderSidebar() {
@@ -1193,14 +1203,17 @@ function escapeHtml(str) {
     return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' })[m]);
 }
 
-function autoHeight(el) {
+// 수정: 입력창 높이 조절 및 버튼 상시 활성화
+function checkInputAndResize(el) {
     el.style.height = 'auto';
     el.style.height = el.scrollHeight + 'px';
-    document.getElementById('sendBtn').disabled = !(el.value.trim().length > 0 || attachedFile);
 }
 
 function handleKey(e) {
-    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+    if (e.key === 'Enter' && !e.shiftKey) { 
+        e.preventDefault(); 
+        sendMessage(); 
+    }
 }
 
 function scrollToBottom() {
@@ -1216,7 +1229,6 @@ async function sendMessage() {
     const currentFile = attachedFile;
     input.value = '';
     input.style.height = 'auto';
-    document.getElementById('sendBtn').disabled = true;
     clearAttachment();
     document.getElementById('attachPopup').classList.remove('show');
     document.getElementById('modelDropdown').classList.remove('show');
@@ -1304,7 +1316,7 @@ function openLangSettings() {
 }
 function closeLangSettings() { document.getElementById('langModal').classList.remove('open'); }
 function saveLangSettings() {
-    config.lang = document.getElementById('langSelect'].value;
+    config.lang = document.getElementById('langSelect').value;
     localStorage.setItem('neurix_lang', config.lang);
     closeLangSettings();
 }
