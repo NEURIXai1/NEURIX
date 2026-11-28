@@ -764,10 +764,9 @@ svg.icon {
 </div>
 
 <script>
-// 새로 발급받은 LocalTunnel 엔드포인트 설정 (1.0과 1.5 모두 이 주소를 공통으로 사용)
 const ENDPOINTS = {
-    '1.0': 'https://six-onions-see.loca.lt/v1/chat/completions',
-    '1.5': 'https://six-onions-see.loca.lt/v1/chat/completions'
+    '1.0': 'https://tasty-waves-end.loca.lt/v1/chat/completions',
+    '1.5': 'https://tasty-waves-end.loca.lt/v1/chat/completions'
 };
 
 let currentUser = JSON.parse(localStorage.getItem('neurix_current_user') || 'null');
@@ -1246,14 +1245,13 @@ async function sendMessage() {
         else if (config.lang === 'en') systemPromptText += ' You MUST reply in English.';
 
         const targetUrl = ENDPOINTS[config.activeTier];
-        // 1.0 선택 시 3B 모델, 1.5 선택 시 7B 모델로 분기 요청
         const modelName = config.activeTier === '1.5' ? 'huihui_ai/qwen2.5-abliterate:7b' : 'huihui_ai/qwen2.5-abliterate:3b';
 
         const res = await fetch(targetUrl, {
             method: 'POST',
             headers: { 
                 'Content-Type': 'application/json',
-                'Bypass-Tunnel-Reminder': 'true' // LocalTunnel 경고 페이지 우회 헤더
+                'Bypass-Tunnel-Reminder': 'true'
             },
             body: JSON.stringify({
                 model: modelName,
