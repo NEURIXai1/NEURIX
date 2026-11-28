@@ -764,10 +764,10 @@ svg.icon {
 </div>
 
 <script>
-// 새로 발급받은 LocalTunnel 엔드포인트 적용
+// 클라우드플레어 터널 엔드포인트 적용
 const ENDPOINTS = {
-    '1.0': 'https://mighty-walls-sip.loca.lt/v1/chat/completions',
-    '1.5': 'https://mighty-walls-sip.loca.lt/v1/chat/completions'
+    '1.0': 'https://initiative-jackie-fundamental-six.trycloudflare.com/v1/chat/completions',
+    '1.5': 'https://initiative-jackie-fundamental-six.trycloudflare.com/v1/chat/completions'
 };
 
 let currentUser = JSON.parse(localStorage.getItem('neurix_current_user') || 'null');
@@ -1251,8 +1251,7 @@ async function sendMessage() {
         const res = await fetch(targetUrl, {
             method: 'POST',
             headers: { 
-                'Content-Type': 'application/json',
-                'Bypass-Tunnel-Reminder': 'true'
+                'Content-Type': 'application/json'
             },
             body: JSON.stringify({
                 model: modelName,
@@ -1305,7 +1304,7 @@ function openLangSettings() {
 }
 function closeLangSettings() { document.getElementById('langModal').classList.remove('open'); }
 function saveLangSettings() {
-    config.lang = document.getElementById('langSelect').value;
+    config.lang = document.getElementById('langSelect'].value;
     localStorage.setItem('neurix_lang', config.lang);
     closeLangSettings();
 }
