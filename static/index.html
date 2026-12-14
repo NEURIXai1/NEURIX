@@ -252,6 +252,24 @@ svg.icon {
     position: relative;
 }
 
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.vm-pill-btn {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    padding: 6px 12px;
+    border-radius: 16px;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+}
+.vm-pill-btn:hover { background: var(--bg-hover); }
+
 .icon-btn {
     background: transparent;
     border: none;
@@ -635,7 +653,7 @@ svg.icon {
             <button class="icon-btn" onclick="toggleSidebar()" aria-label="메뉴">
                 <svg class="icon" viewBox="0 0 24 24"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
             </button>
-            
+
             <div class="model-selector-wrap">
                 <button class="model-pill" onclick="toggleModelDropdown()">
                     <span class="status-dot" id="modelDot"></span>
@@ -659,9 +677,13 @@ svg.icon {
                 </div>
             </div>
         </div>
-        <button class="icon-btn" onclick="createNewSession()" aria-label="새 대화">
-            <svg class="icon" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></svg>
-        </button>
+
+        <div class="header-right">
+            <button class="vm-pill-btn" onclick="toggleAgentDrawer()">가상컴</button>
+            <button class="icon-btn" onclick="createNewSession()" aria-label="새 대화">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></svg>
+            </button>
+        </div>
     </header>
 
     <div class="messages-area" id="messagesArea">
@@ -705,7 +727,7 @@ svg.icon {
                     <line x1="12" x2="12" y1="19" y2="22"/>
                 </svg>
             </button>
-            
+
             <button class="send-btn" id="sendBtn" onclick="sendMessage()" aria-label="전송">
                 <svg class="icon" style="width:16px;height:16px;stroke-width:2.2;" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
             </button>
@@ -714,11 +736,32 @@ svg.icon {
     </div>
 </div>
 
+<div id="agentDrawer" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.65); z-index:250; align-items:center; justify-content:center; padding:16px;">
+    <div style="background:var(--bg-sidebar); border:1px solid var(--border); border-radius:20px; width:100%; max-width:520px; max-height:85dvh; display:flex; flex-direction:column; overflow:hidden;">
+        <div style="padding:16px 20px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
+            <strong>NEURIX 가상컴 에이전트</strong>
+            <button onclick="toggleAgentDrawer()" style="background:none; border:none; color:var(--text-primary); font-size:18px; cursor:pointer;">✕</button>
+        </div>
+        <div style="padding:16px 20px; overflow-y:auto; display:flex; flex-direction:column; gap:12px;">
+            <div class="input-group" style="margin:0;">
+                <label>시작 URL</label>
+                <input type="text" id="agentUrl" value="https://example.com" placeholder="https://...">
+            </div>
+            <div class="input-group" style="margin:0;">
+                <label>수행할 작업 부탁</label>
+                <input type="text" id="agentGoal" placeholder="예: 페이지 내용 요약해줘, 버튼 클릭해줘">
+            </div>
+            <button class="btn-primary" id="agentRunBtn" onclick="runVirtualAgentUI()">가상컴으로 작업 수행</button>
+            <div id="agentResultBox" style="background:var(--bg-main); border:1px solid var(--border); border-radius:12px; padding:12px; font-size:13px; line-height:1.55; white-space:pre-wrap; min-height:120px;">대기 중</div>
+        </div>
+    </div>
+</div>
+
 <div class="modal-overlay" id="authModal">
     <div class="modal-box">
         <div class="modal-title" id="authModalTitle">로그인</div>
         <div class="modal-desc" id="authModalDesc">계정에 로그인하여 대화 내역을 안전하게 보관하세요.</div>
-        
+
         <div class="input-group">
             <label>아이디</label>
             <input type="text" id="authUsername" placeholder="아이디 입력" autocomplete="off">
@@ -808,6 +851,41 @@ function init() {
         loadSession(sessions[0].id);
     }
     renderSidebar();
+}
+
+function toggleAgentDrawer() {
+    const el = document.getElementById('agentDrawer');
+    el.style.display = (el.style.display === 'flex') ? 'none' : 'flex';
+}
+
+async function runVirtualAgentUI() {
+    const url = document.getElementById('agentUrl').value.trim();
+    const goal = document.getElementById('agentGoal').value.trim();
+    const box = document.getElementById('agentResultBox');
+    const btn = document.getElementById('agentRunBtn');
+    if (!goal) {
+        box.textContent = '작업 부탁을 먼저 입력해줘.';
+        return;
+    }
+    btn.disabled = true;
+    box.textContent = '가상 브라우저 실행 중...';
+    try {
+        const res = await fetch(`${API_BASE}/api/agent/run`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ url, goal, max_steps: 4 })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `오류 (${res.status})`);
+        const logText = (data.logs || []).map(l =>
+            `[${l.step}단계] ${l.decision?.action || ''} -> ${l.decision?.target || ''} (${l.decision?.reason || ''})`
+        ).join('\n');
+        box.textContent = `결과:\n${data.summary || ''}\n\n실행 로그:\n${logText || '로그 없음'}`;
+    } catch (e) {
+        box.textContent = `실행 실패: ${e.message}`;
+    } finally {
+        btn.disabled = false;
+    }
 }
 
 function getSpeechLang() {
@@ -970,7 +1048,7 @@ function handleAuthSubmit() {
 
     currentUser = { username: user, isPro: usersDB[user].isPro };
     localStorage.setItem('neurix_current_user', JSON.stringify(currentUser));
-    
+
     closeAuthModal();
     loadUserSessions();
     if (sessions.length === 0) createNewSession(false);
@@ -1114,9 +1192,9 @@ function toggleTheme() {
     applyTheme(cur === 'dark' ? 'light' : 'dark');
 }
 
-function toggleSidebar() { 
+function toggleSidebar() {
     const sidebar = document.getElementById('sidebar');
-    sidebar.classList.toggle('open'); 
+    sidebar.classList.toggle('open');
 }
 
 function toggleModelDropdown() {
@@ -1278,9 +1356,9 @@ function checkInputAndResize(el) {
 }
 
 function handleKey(e) {
-    if (e.key === 'Enter' && !e.shiftKey) { 
-        e.preventDefault(); 
-        sendMessage(); 
+    if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
     }
 }
 
